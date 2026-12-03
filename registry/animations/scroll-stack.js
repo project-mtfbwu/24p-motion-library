@@ -1,0 +1,2 @@
+import { reduced, duration, animate, observe, listen } from "./common.js";
+export function mount(el,o={}){const cards=[...el.querySelectorAll('[data-stack-card]')];const old=cards.map(x=>x.getAttribute('style'));if(!reduced())cards.forEach((x,i)=>Object.assign(x.style,{position:'sticky',top:`${10+i*12}px`,zIndex:String(i+1)}));return()=>cards.forEach((x,i)=>old[i]===null?x.removeAttribute('style'):x.setAttribute('style',old[i]))}

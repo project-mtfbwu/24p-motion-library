@@ -1,0 +1,8 @@
+import { reduced, duration, animate, observe, listen } from "./common.js";
+export function mount(el,o={}){
+ const before={position:el.style.position}; if(getComputedStyle(el).position==='static')el.style.position='relative';
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),r=document.createElementNS(ns,'rect');
+ svg.setAttribute('aria-hidden','true');Object.assign(svg.style,{position:'absolute',inset:'0',width:'100%',height:'100%',overflow:'visible',pointerEvents:'none'});
+ r.setAttribute('fill','none');r.setAttribute('stroke',o.accent??'var(--ml-accent,#c9f36b)');r.setAttribute('stroke-width','1.5');r.setAttribute('pathLength','100');r.setAttribute('stroke-dasharray','17 83');svg.append(r);el.append(svg);
+ function size(){const b=el.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${b.width} ${b.height}`);r.setAttribute('x','1');r.setAttribute('y','1');r.setAttribute('width',String(Math.max(0,b.width-2)));r.setAttribute('height',String(Math.max(0,b.height-2)));r.setAttribute('rx',String(parseFloat(getComputedStyle(el).borderTopLeftRadius)||8))} size();const ro=new ResizeObserver(size);ro.observe(el);
+ const a=r.animate([{strokeDashoffset:0},{strokeDashoffset:-100}],{duration:duration(o,3500),iterations:Infinity});a.pause();const sync=()=>{if(!reduced()&&!document.hidden&&visible)a.play();else a.pause()};let visible=false;const un=observe(el,v=>{visible=v;sync()});const vis=listen(document,'visibilitychange',sync);const p=listen(el,'pointerenter',()=>{a.playbackRate=2});const l=listen(el,'pointerleave',()=>{a.playbackRate=1});if(reduced())r.setAttribute('stroke-dasharray','100 0');return()=>{a.cancel();ro.disconnect();un();vis();p();l();svg.remove();el.style.position=before.position};}
